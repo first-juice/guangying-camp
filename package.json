@@ -1,0 +1,16 @@
+{
+  "name": "guangying-camp-android",
+  "version": "1.0.0",
+  "description": "光影训练营 · 摄影技能模拟练习 - Android 打包工程",
+  "private": true,
+  "scripts": {
+    "build": "cap sync android && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
