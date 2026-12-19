@@ -20,58 +20,69 @@
   <section id="page-home" class="page active">
    <div class="scroll-body">
     <header class="home-head">
-      <div class="logo-mark"><span class="aperture-ring"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-      <div class="brand"><h1>光影训练营</h1><p>四种场景 · 十二个关卡 · 练出一双摄影眼</p></div>
+      <div class="brand-row">
+        <div class="logo-mark"><span class="aperture-ring"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="brand"><h1>光影训练营</h1><p>四种场景 · 十二个关卡 · 练出一双摄影眼</p></div>
+        <div class="overall-chip" id="overallProg" title="累计通关"><b id="overallDone">0</b><span>/ 12</span></div>
+      </div>
     </header>
 
     <div class="section-title"><span>选择训练模式</span><span class="title-line"></span></div>
-    <div class="mode-list">
-      <button class="mode-card card" id="mode-p" data-mode="p">
-        <div class="mode-thumb"><img src="images/p01.jpg" alt=""><span class="progress-ring"><span class="ring-num">0/3</span></span></div>
-        <div class="mode-info"><h2>人像</h2><p>抓住神态与虚化</p><span class="clear-badge" hidden>★ 全通</span></div>
-        <span class="mode-arrow">›</span>
+    <div class="mode-list mode-grid">
+      <button class="mode-card" id="mode-p" data-mode="p">
+        <img class="mode-img" src="images/p01.jpg" alt="人像模式封面">
+        <span class="mode-mask"></span>
+        <span class="progress-ring"><span class="ring-num">0/3</span></span>
+        <span class="mode-body">
+          <span class="mode-en">PORTRAIT</span>
+          <h2>人像</h2>
+          <p>抓住神态与虚化</p>
+          <span class="clear-badge" hidden>★ 全通</span>
+        </span>
       </button>
-      <button class="mode-card card" id="mode-l" data-mode="l">
-        <div class="mode-thumb"><img src="images/l01.jpg" alt=""><span class="progress-ring"><span class="ring-num">0/3</span></span></div>
-        <div class="mode-info"><h2>风景</h2><p>从前景清晰到天际</p><span class="clear-badge" hidden>★ 全通</span></div>
-        <span class="mode-arrow">›</span>
+      <button class="mode-card" id="mode-l" data-mode="l">
+        <img class="mode-img" src="images/l04.jpg" alt="风景模式封面">
+        <span class="mode-mask"></span>
+        <span class="progress-ring"><span class="ring-num">0/3</span></span>
+        <span class="mode-body">
+          <span class="mode-en">LANDSCAPE</span>
+          <h2>风景</h2>
+          <p>从前景清晰到天际</p>
+          <span class="clear-badge" hidden>★ 全通</span>
+        </span>
       </button>
-      <button class="mode-card card" id="mode-n" data-mode="n">
-        <div class="mode-thumb"><img src="images/n01.jpg" alt=""><span class="progress-ring"><span class="ring-num">0/3</span></span></div>
-        <div class="mode-info"><h2>夜景</h2><p>暗夜里守住画质</p><span class="clear-badge" hidden>★ 全通</span></div>
-        <span class="mode-arrow">›</span>
+      <button class="mode-card" id="mode-n" data-mode="n">
+        <img class="mode-img" src="images/n04.jpg" alt="夜景模式封面">
+        <span class="mode-mask"></span>
+        <span class="progress-ring"><span class="ring-num">0/3</span></span>
+        <span class="mode-body">
+          <span class="mode-en">NIGHT</span>
+          <h2>夜景</h2>
+          <p>暗夜里守住画质</p>
+          <span class="clear-badge" hidden>★ 全通</span>
+        </span>
       </button>
-      <button class="mode-card card" id="mode-c" data-mode="c">
-        <div class="mode-thumb"><img src="images/c01.jpg" alt=""><span class="progress-ring"><span class="ring-num">0/3</span></span></div>
-        <div class="mode-info"><h2>人流</h2><p>凝固或拉出流动</p><span class="clear-badge" hidden>★ 全通</span></div>
-        <span class="mode-arrow">›</span>
+      <button class="mode-card" id="mode-c" data-mode="c">
+        <img class="mode-img" src="images/c04.jpg" alt="人流模式封面">
+        <span class="mode-mask"></span>
+        <span class="progress-ring"><span class="ring-num">0/3</span></span>
+        <span class="mode-body">
+          <span class="mode-en">STREET</span>
+          <h2>人流</h2>
+          <p>凝固或拉出流动</p>
+          <span class="clear-badge" hidden>★ 全通</span>
+        </span>
       </button>
     </div>
-
-    <button class="install-card card" id="installBtn" hidden>
-      <span class="install-ico">⬇</span>
-      <span class="install-txt"><b>安装到桌面</b><small>像 App 一样全屏使用，可离线打开</small></span>
-      <span class="install-arrow">›</span>
-    </button>
 
     <div class="weak-card card">
       <div class="weak-title">我的弱项 <small>按失误次数</small></div>
       <div id="weakList"></div>
     </div>
+
     <p class="home-foot">通关规则：每关 ≥70 分解锁下一关 · 三项满分 70 / 四项满分 90</p>
    </div>
   </section>
-
-  <!-- ============ 安装引导弹层 ============ -->
-  <div class="install-overlay" id="installOverlay" hidden>
-    <div class="install-sheet">
-      <div class="sheet-grip"></div>
-      <h3 id="installTitle">添加到主屏幕</h3>
-      <p class="sheet-desc">按下面的步骤操作，就能像 App 一样从桌面打开</p>
-      <div class="sheet-steps" id="installSteps"></div>
-      <button class="sheet-close" id="installClose">知道了</button>
-    </div>
-  </div>
 
   <!-- ============ 关卡开场：构图任务卡 ============ -->
   <div class="brief-overlay" id="briefOverlay" hidden>
@@ -95,6 +106,16 @@
       <span class="head-placeholder"></span>
     </div>
     <div class="scroll-body">
+      <div class="lv-hero" id="lvHero">
+        <img id="lvHeroImg" src="images/p01.jpg" alt="">
+        <div class="lv-hero-mask"></div>
+        <div class="lv-hero-info">
+          <span class="lv-hero-count" id="lvHeroCount">0/3 已通过</span>
+          <h2 id="lvHeroTitle">人像摄影</h2>
+          <p id="lvHeroDesc"></p>
+          <div class="lv-hero-track"><i id="lvHeroBar"></i></div>
+        </div>
+      </div>
       <div class="lv-intro">3 个关卡 · 上一关达到 <b>70 分</b> 解锁下一关</div>
       <div class="lv-list" id="levelList"></div>
     </div>
@@ -111,7 +132,7 @@
     <div class="shoot-stage">
       <div class="viewfinder">
         <video id="previewVideo" autoplay playsinline muted></video>
-        <img id="previewImg" src="images/p01.jpg" alt="取景预览" hidden>
+        <img id="previewImg" src="images/p01.jpg" alt="取景预览">
         <div class="fx-bokeh" id="fxBokeh"></div>
         <div class="fx-wb" id="fxWb"></div>
         <div class="fx-noise" id="fxNoise"></div>
@@ -126,13 +147,13 @@
           <g data-guide="frame"><rect x="10" y="7" width="80" height="86"/><rect x="17" y="14" width="66" height="72" stroke-dasharray="2 3"/></g>
           <g data-guide="tri"><path d="M50 10L11 90H89Z"/></g>
         </svg>
-        <div class="focus-brackets"><i></i><i></i><i></i><i></i></div>
+        <div class="focus-brackets" id="focusBrackets"><i></i><i></i><i></i><i></i></div>
         <div class="zoom-tip" id="zoomTip" hidden>
           <b id="zoomTipVal">1.0×</b>
           <small>数字变焦 · 放大后细节变少属正常现象</small>
         </div>
         <div class="vf-topbar">
-          <span class="rec-dot"></span><span>LIVE VIEW</span>
+          <span class="rec-dot"></span><span class="live-text">LIVE VIEW</span>
           <button class="vf-tool" id="zoomResetBtn" title="复位到 1× 标准视角">1× 复位</button>
           <button class="vf-tool" id="gridBtn" title="九宫格引导开关">⊞ 网格</button>
           <button class="vf-tool" id="aiGuideBtn" title="AI 构图指引">✦ 指引</button>
@@ -170,37 +191,34 @@
     </div>
 
     <div class="scroll-body shoot-scroll">
-      <div class="group-title">基础参数 <span>常显</span></div>
+      <div class="group-title">基础参数 <span>常显</span>
+        <button class="advanced-toggle adv-pill" id="advancedToggle" aria-expanded="false" type="button">进阶参数 <i id="advancedChevron">▸</i></button>
+        <button class="console-toggle" id="consoleToggle" type="button" aria-expanded="true" aria-controls="consoleBody"><b id="consoleToggleText">收起</b><i class="ct-chev" aria-hidden="true">⌃</i></button>
+      </div>
+      <div id="consoleBody">
       <div class="controls">
         <div class="control-card" data-param="ap">
           <div class="control-head"><div class="control-name"><span class="ctrl-dot dot-ap"></span>光圈</div><div class="control-value" id="valAperture">f/2.4</div></div>
           <input type="range" id="rngAperture" min="0" max="1000" step="1" value="222">
-          <div class="control-scale"><span>f/1.4 大</span><span>小 f/16</span></div>
-          <div class="param-hint" id="hint-ap">本关不考核此项</div>
+          <div class="control-scale"><span>f/1.4 大</span><div class="param-hint" id="hint-ap">本关不考核此项</div><span>小 f/16</span></div>
         </div>
         <div class="control-card" data-param="sh">
           <div class="control-head"><div class="control-name"><span class="ctrl-dot dot-sh"></span>快门速度</div><div class="control-value" id="valShutter">1/160s</div></div>
           <input type="range" id="rngShutter" min="0" max="1000" step="1" value="436">
-          <div class="control-scale"><span>1/2000 快</span><span>慢 4s</span></div>
-          <div class="param-hint" id="hint-sh">本关不考核此项</div>
+          <div class="control-scale"><span>1/2000 快</span><div class="param-hint" id="hint-sh">本关不考核此项</div><span>慢 4s</span></div>
         </div>
         <div class="control-card" data-param="iso">
           <div class="control-head"><div class="control-name"><span class="ctrl-dot dot-iso"></span>感光度 ISO</div><div class="control-value" id="valIso">800</div></div>
           <input type="range" id="rngIso" min="0" max="1000" step="1" value="500">
-          <div class="control-scale"><span>100 低</span><span>高 12800</span></div>
-          <div class="param-hint" id="hint-iso">本关不考核此项</div>
+          <div class="control-scale"><span>100 低</span><div class="param-hint" id="hint-iso">本关不考核此项</div><span>高 12800</span></div>
         </div>
       </div>
 
-      <button class="advanced-toggle" id="advancedToggle" aria-expanded="true">
-        <span>进阶参数 <small>色温 · 对焦</small></span><span id="advancedChevron">▾</span>
-      </button>
-      <div class="advanced-body" id="advancedBody">
+      <div class="advanced-body" id="advancedBody" hidden>
         <div class="control-card" data-param="wb">
           <div class="control-head"><div class="control-name"><span class="ctrl-dot dot-wb"></span>色温 WB</div><div class="control-value" id="valWb">5000K</div></div>
           <input type="range" id="rngWb" min="0" max="1000" step="1" value="500">
-          <div class="control-scale"><span>2000K 冷</span><span>暖 8000K</span></div>
-          <div class="param-hint" id="hint-wb">本关不考核此项</div>
+          <div class="control-scale"><span>2000K 冷</span><div class="param-hint" id="hint-wb">本关不考核此项</div><span>暖 8000K</span></div>
         </div>
         <div class="control-card" data-param="focus">
           <div class="control-head"><div class="control-name"><span class="ctrl-dot dot-focus"></span>对焦方式</div></div>
@@ -212,6 +230,7 @@
           <div class="param-hint" id="hint-focus">本关不考核此项</div>
         </div>
       </div>
+      </div><!-- /#consoleBody -->
     </div>
 
     <div class="bottom-bar cam-bar">
@@ -232,8 +251,15 @@
           <button class="shot-opt" data-view="raw">原片</button>
           <button class="shot-opt on" data-view="fx">参数效果</button>
         </div>
-        <div class="score-badge"><span class="score-num" id="resultScore">70</span><span class="score-unit">分</span></div>
+        <div class="score-badge" id="scoreBadge" style="--p:100">
+          <div class="score-ring">
+            <div class="score-ring-inner"><span class="score-num" id="resultScore">70</span><span class="score-unit">分</span></div>
+          </div>
+        </div>
         <div class="result-tags" id="resultTags"></div>
+        <button class="tech-fab" id="techFab" type="button" aria-haspopup="dialog" aria-controls="techOverlay">
+          <span class="tech-fab-ico">◎</span><span>构图技巧</span><i class="tech-fab-dot" id="techFabDot"></i>
+        </button>
       </div>
       <button class="zoom-preview" id="previewBtn" title="点击放大查看原图">⤢ 点击查看大图</button>
       <div class="light-check card" id="resultLight" hidden>
@@ -251,6 +277,7 @@
         <div class="recap-title" id="recapTitle">构图复盘 · 九宫格构图</div>
         <p id="recapText"></p>
         <div class="recap-next" id="recapNext"></div>
+        <button class="recap-tech-btn" id="techOpenInline" type="button">◎ 查看本关构图技巧动态图解</button>
       </div>
       <div class="review-card card">
         <div class="review-title">摄影师点评</div>
@@ -265,6 +292,54 @@
   </section>
 
 </div>
+
+  <!-- ============ 构图技巧动态图文浮窗 ============ -->
+  <div class="tech-overlay" id="techOverlay" hidden>
+    <section class="tech-sheet" role="dialog" aria-modal="true" aria-labelledby="techTitle">
+      <div class="tech-grip"></div>
+      <header class="tech-head">
+        <div class="tech-head-copy">
+          <span class="tech-kicker">COMPOSITION LAB</span>
+          <h3>构图技巧手册</h3>
+          <p id="techLevelHint">本关推荐：九宫格构图</p>
+        </div>
+        <button class="tech-close" id="techClose" type="button" aria-label="关闭构图技巧">×</button>
+      </header>
+      <div class="tech-tabs" id="techTabs" role="tablist" aria-label="构图分类"></div>
+      <div class="tech-stage-card">
+        <div class="tech-stage" id="techStage">
+          <img id="techImg" src="images/p01.jpg" alt="构图示例底图">
+          <div class="tech-stage-mask"></div>
+          <svg id="techSvg" class="tech-svg" viewBox="0 0 360 220" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <span class="tech-demo-tag">动态示意</span>
+          <div class="tech-beat-label" id="techBeatLabel">1 / 3</div>
+        </div>
+        <div class="tech-stage-bar">
+          <button id="techPrev" type="button" aria-label="上一步">‹</button>
+          <div class="tech-dots" id="techDots"></div>
+          <button id="techPlay" type="button">暂停</button>
+          <button id="techNext" type="button" aria-label="下一步">›</button>
+        </div>
+      </div>
+      <div class="tech-body">
+        <div class="tech-title-row">
+          <h4 id="techTitle">九宫格构图</h4>
+          <span class="tech-group" id="techGroup">主体位置</span>
+        </div>
+        <p class="tech-claim" id="techClaim"></p>
+        <ol class="tech-steps" id="techSteps"></ol>
+        <div class="tech-scene-card">
+          <span class="tech-scene-kicker" id="techSceneMode">本模式怎么用</span>
+          <p id="techSceneTip"></p>
+        </div>
+        <div class="tech-miss-card">
+          <b>常见翻车点</b>
+          <ul id="techMisses"></ul>
+        </div>
+        <div class="tech-levels" id="techLevels"></div>
+      </div>
+    </section>
+  </div>
 
   <!-- ============ 全屏看图灯箱 ============ -->
   <div class="lightbox" id="lightbox" hidden>

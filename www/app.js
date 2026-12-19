@@ -6,10 +6,17 @@
 
   /* ---------- 模式 & 关卡配置 ---------- */
   const MODES = {
-    p: { name: '人像', prefix: 'p' },
-    l: { name: '风景', prefix: 'l' },
-    n: { name: '夜景', prefix: 'n' },
-    c: { name: '人流', prefix: 'c' }
+    p: { name: '人像', prefix: 'p', fullName: '人像摄影', en: 'PORTRAIT', tagline: '抓住神态与虚化', hero: 'p04' },
+    l: { name: '风景', prefix: 'l', fullName: '风景摄影', en: 'LANDSCAPE', tagline: '从前景清晰到天际', hero: 'l04' },
+    n: { name: '夜景', prefix: 'n', fullName: '夜景摄影', en: 'NIGHT', tagline: '暗夜里守住画质', hero: 'n04' },
+    c: { name: '人流', prefix: 'c', fullName: '人流街拍', en: 'STREET', tagline: '凝固或拉出流动', hero: 'c04' }
+  };
+  // 每关独立封面（从现有样片中按场景挑选，避免三关同图）
+  const LEVEL_COVER = {
+    p1: 'p01', p2: 'p10', p3: 'p07',
+    l1: 'l01', l2: 'l05', l3: 'l07',
+    n1: 'n01', n2: 'n07', n3: 'n04',
+    c1: 'c01', c2: 'c08', c3: 'c05'
   };
   // sh 区间用秒 [min,max]；单值 [v,v]；focus 为对焦模式要求
   const LEVELS = {
@@ -81,6 +88,139 @@
     l1:'grid', l2:'lead',  l3:'sym',
     n1:'frame',n2:'lead',  n3:'diag',
     c1:'fore', c2:'tri',   c3:'center'
+  };
+
+  /* ---------- 构图技巧手册：分类总结 + 分场景要点 + 动态示意 ----------
+     方法为通用摄影构图知识的原创整理，示例联动本训练营 12 个关卡。 */
+  const TECH_GUIDES = {
+    grid: {
+      group:'主体位置', cover:'p01',
+      claim:'把画面用两条横线、两条竖线九等分，让主体、眼睛或兴趣点靠近线与交点。',
+      steps:[
+        '先调出网格，观察四条三分线，而不是把所有主体都放在正中央。',
+        '远景、中景把人物或主要景物放在四个交点附近，用环境交代故事。',
+        '近景把眼睛压在上方横线；人物朝向的一侧多留白，视线才不“撞墙”。'
+      ],
+      modeTips:{
+        p:'半身和特写优先对齐眼睛；人物视线方向留约三分之一画面。',
+        l:'地平线压在上或下三分线，山峰、花树等兴趣点放在交点。',
+        n:'高楼亮部、车流光轨交汇点可放交点，避免地平线生硬居中。',
+        c:'街头人物放在交点，同时给人流前进方向留出延伸空间。'
+      },
+      misses:['四条线全对上却忽略主体姿态，画面像填表。','人物面朝画面边缘，前方没有呼吸空间。']
+    },
+    center: {
+      group:'主体位置', cover:'p07',
+      claim:'把主体放在画面中轴附近，利用居中构图获得直接、稳定、有压迫感的视觉焦点。',
+      steps:[
+        '寻找水平和垂直中轴，让人物或核心景物基本落在中央区域。',
+        '简化背景，避免杂物从头部“长出来”，让主体轮廓干净。',
+        '适合正面神态、对称建筑和方形画幅；可配合浅景深突出主体。'
+      ],
+      modeTips:{
+        p:'正面肖像、定妆照可居中，注意头顶和手部不要贴边。',
+        l:'独立树、山峰、湖泊中心适合居中，画面要保持水平。',
+        n:'夜间灯塔、地标建筑居中会更有秩序感，注意灯光不过曝。',
+        c:'街头迎面走来的人物可居中抓拍，背景尽量简洁。'
+      },
+      misses:['主体居中但背景杂乱，观众不知道看哪里。','四周留白不均，建筑或地平线倾斜。']
+    },
+    diag: {
+      group:'线条引导', cover:'n04',
+      claim:'让人物、栏杆、道路或光影沿斜线展开，打破水平垂直的呆板，增强动势和张力。',
+      steps:[
+        '先找场景里的斜线：台阶、栏杆、坡道、河岸、光影边界都可以。',
+        '把主体放在斜线的某一段或端点，让线条穿过画面而不是被截断。',
+        '斜线方向决定动势：从左下到右上更上扬，反向则更有俯冲感。'
+      ],
+      modeTips:{
+        p:'可让人物姿态、肩线或身体沿对角线铺开，避免僵直站立。',
+        l:'利用山脊、溪流、道路的斜线制造纵深，注意地平线仍要稳。',
+        n:'车轨、坡道、霓虹灯带是天然斜线，长曝光时更明显。',
+        c:'抓拍行人、楼梯或斑马线的斜向动势，画面更有速度感。'
+      },
+      misses:['斜线正好穿过人物脖子或关节，产生“切割感”。','为了斜而斜，地平线歪斜导致画面不稳。']
+    },
+    lead: {
+      group:'线条引导', cover:'l05',
+      claim:'利用道路、水流、栏杆、光影等汇聚线，把视线自然引向主体或画面深处。',
+      steps:[
+        '站到线条起点附近，让道路、栏杆或河岸从画面边角向远处延伸。',
+        '调整机位高低，让线条的汇聚方向更明确，避免多条线互相打架。',
+        '把人物、亮部或兴趣点放在汇聚处附近，视线落点要有内容。'
+      ],
+      modeTips:{
+        p:'用走廊、窗边光带或栏杆引导到人物面部，适合环境人像。',
+        l:'溪流、山路、田垄都可做引导线，低机位能强化纵深感。',
+        n:'道路光轨和路灯连成引导线，长曝光时注意保持相机稳定。',
+        c:'街巷、斑马线和人流方向可引导到关键人物，等待最佳瞬间。'
+      },
+      misses:['线条汇聚到空无一物的位置，视线“落空”。','引导线被人物或杂物截断，纵深感变弱。']
+    },
+    fore: {
+      group:'层次框架', cover:'c01',
+      claim:'在镜头前加入花草、栏杆、虚化人影等前景，形成前景、中景、远景的空间层次。',
+      steps:[
+        '靠近前景元素，让它适度虚化或形成色块，不要挡住主体表情。',
+        '把人物放在中景，远处保留环境信息，形成前中后三层。',
+        '前景可以遮住杂乱边缘，也能让平面照片更有“在场感”。'
+      ],
+      modeTips:{
+        p:'用花、窗纱或光斑当前景，大光圈虚化后氛围更强。',
+        l:'低角度用花草、石头当前景，全景深时由近到远都清晰。',
+        n:'利用霓虹虚化、雨珠或橱窗反射当前景，注意不要遮住脸部光线。',
+        c:'路人、伞、街边物体都能做前景，抓拍时等待层次重叠。'
+      },
+      misses:['前景太实太亮，抢走主体注意力。','前景挡住眼睛或关键动作，画面显得脏。']
+    },
+    sym: {
+      group:'平衡结构', cover:'l07',
+      claim:'利用左右或上下对称、水面倒影，让画面稳定、庄重，也可通过轻微不对称制造变化。',
+      steps:[
+        '找到对称轴：建筑中线、道路中央、水面线或镜面反射。',
+        '保持相机水平，让两侧元素在形状、亮度或颜色上呼应。',
+        '完全对称容易呆板，可让人物、飞鸟等元素打破镜像，形成视觉焦点。'
+      ],
+      modeTips:{
+        p:'可借助镜面、水面或对称走廊拍人像，人物放在中轴或一侧。',
+        l:'日落金山与湖面倒影适合上下对称，地平线建议居中并保持水平。',
+        n:'灯光在雨后地面或玻璃上的反射能强化对称和色彩。',
+        c:'对称街道中等待一个不对称的行人，画面会更有故事感。'
+      },
+      misses:['对称轴歪斜，建筑看起来“要倒”。','两侧元素完全相同却没有视觉焦点，显得空洞。']
+    },
+    frame: {
+      group:'层次框架', cover:'n01',
+      claim:'用门窗、拱廊、树枝、广告牌等天然画框围住主体，突出中心并增加层次。',
+      steps:[
+        '在场景边缘寻找完整或半开放的框，注意框的线条不要歪斜。',
+        '让主体位于框内视觉中心或三分点，框与主体之间留出层次。',
+        '框内和框外的曝光差较大时，优先保证主体面部或亮部准确。'
+      ],
+      modeTips:{
+        p:'门窗、拱门、窗帘都能形成画中画，适合拍环境人像。',
+        l:'树枝、岩洞可框住山峰，注意框内景色不要过暗。',
+        n:'都市橱窗、城门、霓虹灯牌是夜景框架，可利用明暗对比。',
+        c:'街边橱窗、地铁口和巷道适合框住行人，等待人物走入框中。'
+      },
+      misses:['框架太杂乱或与主体重叠，反而分散注意力。','框内主体太小，观众找不到重点。']
+    },
+    tri: {
+      group:'平衡结构', cover:'c08',
+      claim:'用人物姿态、三个人物或三个景物连成三角形，让画面既有稳定感又有主次关系。',
+      steps:[
+        '寻找三个视觉支点：头、手、肘部，或前景、主体、远景元素。',
+        '让三点形成三角形；不等边三角通常比正三角更自然、更有动势。',
+        '多人或多物体时，用高低错落和前后站位形成层次，避免排成一条直线。'
+      ],
+      modeTips:{
+        p:'坐姿、抬手、身体前倾都能构成三角，注意关节不要被画面边缘切断。',
+        l:'山峰、景石与河流走向可形成三角结构，画面更稳重。',
+        n:'建筑、路灯与车流光轨也能组成三角，注意亮部层次。',
+        c:'等待三人或人物与建筑、地面标线形成三角关系再按快门。'
+      },
+      misses:['三点等高排成直线，画面显得呆板。','三角形被边框截断，结构不完整。']
+    }
   };
 
   /* ---------- 滑块 → 物理值 ---------- */
@@ -199,21 +339,134 @@
     if(sc) sc.scrollTop=0;
   }
 
+  /* ---------- 系统返回 / 浏览器历史：弹层先关，再按页面层级返回 ----------
+     每个主页面占一条 history 记录；弹层不单独入栈。返回时若发现弹层开着，
+     先关掉最上层弹层，并重新写入当前页记录，把这次“返回”消费掉。
+     这样 Android 硬件返回键、手势返回和浏览器返回都能逐级生效。 */
+  function activePage(){
+    const el=document.querySelector('.page.active');
+    return el ? el.id.replace(/^page-/, '') : 'home';
+  }
+  function routeState(page){
+    return { gy:'page', page:page||activePage(), mode:current.mode, idx:current.levelIdx };
+  }
+  function pushPage(page){
+    try{ window.history.pushState(routeState(page), ''); }catch(e){}
+  }
+  function replacePage(page){
+    try{ window.history.replaceState(routeState(page), ''); }catch(e){}
+  }
+  function hideTopLayer(){
+    if(!$('lightbox').hidden){ closeLightbox(); return true; }
+    if(!$('techOverlay').hidden){ closeTechGuide(); return true; }
+    if(!$('firstTip').hidden){ dismissFirstTip(); return true; }
+    if(!$('aiPanel').hidden){ $('aiPanel').hidden=true; return true; }
+    if(!$('briefOverlay').hidden){ $('briefOverlay').hidden=true; return true; }
+    return false;
+  }
+  function hideAllLayers(){
+    if(!$('lightbox').hidden) closeLightbox();
+    if(!$('techOverlay').hidden) closeTechGuide();
+    if(!$('firstTip').hidden) dismissFirstTip();
+    $('aiPanel').hidden=true;
+    $('briefOverlay').hidden=true;
+  }
+  // 注：dismissFirstTip 只在浮层确实打开时由 hideAllLayers/hideTopLayer 调用，
+  // 避免路由同步时把从未展示的提示误存为“已读”。
+  function syncRoute(state){
+    hideAllLayers();
+    const page=state && state.page;
+    if(page==='levels'){
+      stopCamera();
+      if(state.mode && MODES[state.mode]) current.mode=state.mode;
+      renderLevels(current.mode);
+      go('levels');
+    }else if(page==='shoot'){
+      if(state.mode && MODES[state.mode]) current.mode=state.mode;
+      if(Number.isInteger(state.idx) && LEVELS[current.mode][state.idx]){
+        current.levelIdx=state.idx;
+        current.level=LEVELS[current.mode][state.idx];
+      }
+      go('shoot');
+    }else if(page==='result'){
+      go('result');
+    }else{
+      stopCamera();
+      renderHome();
+      go('home');
+    }
+    if(popIntent){
+      const intent=popIntent;
+      popIntent=null;
+      runPopIntent(intent);
+    }
+  }
+  let popIntent=null;
+  function backWithIntent(intent){
+    popIntent=intent||null;
+    try{ window.history.back(); }
+    catch(e){
+      popIntent=null;
+      if(intent) runPopIntent(intent);
+    }
+  }
+  function runPopIntent(intent){
+    if(intent==='retry'){
+      state.focus='AF-S'; state.zoom=1; applyTransform(); renderPreview();
+      openCamera();
+    }else if(intent==='next'){
+      const ni=current.levelIdx+1;
+      if(ni<3){
+        current.levelIdx=ni;
+        openShoot();
+        replacePage('shoot'); // 历史栈里仍是上一关的 shoot 状态，替换成新关卡
+      }else{
+        stopCamera();
+        renderLevels(current.mode);
+        replacePage('levels');
+      }
+    }
+  }
+  window.addEventListener('popstate', function(e){
+    // 当前页上有弹层/浮窗时，本次返回只关闭最上层，并重新占住当前页历史位
+    if(hideTopLayer()){
+      pushPage(activePage());
+      return;
+    }
+    syncRoute(e.state);
+  });
+  try{ window.history.replaceState(routeState('home'), ''); }catch(e){}
+
   /* ---------- 首页 ---------- */
   function renderHome(){
+    let totalPassed=0;
     Object.keys(MODES).forEach(m=>{
       const prog=modeProgress(m), done=allClear(m), card=$('mode-'+m);
+      totalPassed+=prog;
       card.classList.toggle('all-clear',done);
       const deg=prog/3*360;
-      card.querySelector('.progress-ring').style.background=`conic-gradient(var(--orange) ${deg}deg, var(--line) ${deg}deg)`;
+      card.querySelector('.progress-ring').style.background=`conic-gradient(var(--orange) ${deg}deg, rgba(255,255,255,.16) ${deg}deg)`;
       card.querySelector('.ring-num').textContent=prog+'/3';
       card.querySelector('.clear-badge').hidden=!done;
+      card.setAttribute('aria-label', `${MODES[m].name}，已通过 ${prog}/3 关`);
     });
+    const od=$('overallDone'); if(od) od.textContent=totalPassed;
     const box=$('weakList'); box.innerHTML='';
+    const totalMiss=ALL_PARAMS.reduce((s,k)=>s+(missCount[k]||0),0);
+    const weakCard=box.closest('.weak-card');
+    if(weakCard) weakCard.hidden = totalMiss===0;
+    if(!totalMiss){
+      const empty=document.createElement('div');
+      empty.className='weak-empty';
+      empty.textContent='完成一次出片后，这里会统计你最常偏离的参数。';
+      box.appendChild(empty);
+      return;
+    }
+    const maxN=Math.max(1,...ALL_PARAMS.map(k=>missCount[k]||0));
     ALL_PARAMS.slice().sort((a,b)=>(missCount[b]||0)-(missCount[a]||0)).slice(0,3).forEach(k=>{
       const n=missCount[k]||0;
       const row=document.createElement('div'); row.className='weak-row';
-      row.innerHTML=`<span class="weak-name">${PARAM_LABEL[k]}</span><span class="weak-bar"><i style="width:${Math.min(100,n*12)}%"></i></span><span class="weak-num">${n}次</span>`;
+      row.innerHTML=`<span class="weak-name">${PARAM_LABEL[k]}</span><span class="weak-bar"><i style="width:${Math.max(6,Math.round(n/maxN*100))}%"></i></span><span class="weak-num">${n}次</span>`;
       box.appendChild(row);
     });
   }
@@ -221,21 +474,34 @@
   /* ---------- 关卡列表 ---------- */
   function renderLevels(mode){
     current.mode=mode;
-    $('levelModeName').textContent=MODES[mode].name;
+    const meta=MODES[mode];
+    $('levelModeName').textContent=meta.name;
+    const prog=modeProgress(mode);
+    // 顶部主题头图
+    const heroImg=$('lvHeroImg');
+    if(heroImg){ heroImg.src=`images/${meta.hero}.jpg`; heroImg.alt=meta.fullName; }
+    const heroTitle=$('lvHeroTitle'); if(heroTitle) heroTitle.textContent=meta.fullName;
+    const heroDesc=$('lvHeroDesc'); if(heroDesc) heroDesc.textContent=meta.tagline;
+    const heroCount=$('lvHeroCount'); if(heroCount) heroCount.textContent=`${prog}/3 已通过`;
+    const heroBar=$('lvHeroBar'); if(heroBar) heroBar.style.width=(prog/3*100)+'%';
     const wrap=$('levelList'); wrap.innerHTML='';
     LEVELS[mode].forEach((lv,i)=>{
       const open=unlocked(mode,i), best=bestOf(lv.id), pass=passed(lv.id);
+      const cover=LEVEL_COVER[lv.id] || `${mode}01`;
+      const chips=Object.keys(lv.params)
+        .map(k=>`<span class="lv-chip">${PARAM_LABEL[k]}</span>`).join('');
       const el=document.createElement('button');
       el.className='lv-card card'+(open?' clickable':' locked')+(pass?' passed':'');
       el.disabled=!open;
       el.innerHTML=`
-        <div class="lv-thumb"><img src="images/${mode}01.jpg" alt=""><span class="lv-no">0${i+1}</span></div>
+        <div class="lv-thumb"><img src="images/${cover}.jpg" alt="${lv.name}封面"><span class="lv-no">0${i+1}</span>${pass?'<span class="lv-pass">✓ 已过</span>':''}</div>
         <div class="lv-info">
           <div class="lv-name">${lv.name}</div>
           <div class="lv-desc">${lv.desc}</div>
+          <div class="lv-chips">${chips}</div>
           <div class="lv-meta">${open?(best?`<span class="lv-best">最高 ${best} 分</span>`:'<span class="lv-todo">未挑战</span>'):'<span class="lv-lock">待解锁 · 上一关需 ≥70 分</span>'}</div>
         </div>
-        <span class="lv-chevron">${open?'›':'🔒'}</span>`;
+        <span class="lv-chevron">${open?'›':'<span class="lv-lock-ico">🔒</span>'}</span>`;
       if(open) el.addEventListener('click',()=>{ current.levelIdx=i; openShoot(); });
       wrap.appendChild(el);
     });
@@ -337,6 +603,22 @@
     $('tagWb').textContent=v.K+'K';
     $('tagFocus').textContent=state.focus;
   }
+  // 统一控制「进阶参数」折叠态，并在拍摄页根节点标记 adv-open 供布局使用
+  function setAdvanced(open){
+    $('advancedBody').hidden=!open;
+    $('advancedToggle').setAttribute('aria-expanded',open?'true':'false');
+    $('advancedChevron').textContent=open?'▾':'▸';
+    $('page-shoot').classList.toggle('adv-open',!!open);
+  }
+  // 参数台整体收起后，取景器可占满剩余高度；选择偏好跨关卡保留
+  function setConsole(collapsed,persist){
+    $('page-shoot').classList.toggle('console-collapsed',!!collapsed);
+    const btn=$('consoleToggle');
+    if(btn) btn.setAttribute('aria-expanded',collapsed?'false':'true');
+    const txt=$('consoleToggleText');
+    if(txt) txt.textContent=collapsed?'展开参数':'收起';
+    if(persist){ try{ localStorage.setItem('gy2_console',collapsed?'off':'on'); }catch(e){} }
+  }
   function openShoot(){
     current.level=LEVELS[current.mode][current.levelIdx];
     const lv=current.level, P=lv.params;
@@ -349,9 +631,12 @@
     state.focus='AF-S'; state.sample='';
     document.querySelectorAll('.control-card').forEach(c=>c.classList.remove('highlight'));
     lv.hi.forEach(k=>{ const c=document.querySelector('.control-card[data-param="'+k+'"]'); if(c) c.classList.add('highlight'); });
-    $('advancedBody').hidden=!lv.expand;
-    $('advancedToggle').setAttribute('aria-expanded',lv.expand?'true':'false');
-    $('advancedChevron').textContent=lv.expand?'▾':'▸';
+    // 仅当本关真的考核色温/对焦时默认展开进阶项；其余关卡收起，把屏幕还给取景器
+    const advNeeded = !!(P.wb || P.focus);
+    setAdvanced(lv.expand && advNeeded);
+    let consoleOff=false;
+    try{ consoleOff=localStorage.getItem('gy2_console')==='off'; }catch(e){}
+    setConsole(consoleOff);
     renderPreview(); showBrief();
   }
 
@@ -360,15 +645,17 @@
     const key=b.dataset.jump;
     const card=document.querySelector('.control-card[data-param="'+key+'"]');
     if(!card) return;
+    // 参数台处于收起态时，先展开再定位
+    if($('page-shoot').classList.contains('console-collapsed')){
+      setConsole(false,true);
+    }
     if(card.closest('#advancedBody') && $('advancedBody').hidden){
-      $('advancedBody').hidden=false;
-      $('advancedToggle').setAttribute('aria-expanded','true');
-      $('advancedChevron').textContent='▾';
+      setAdvanced(true);
     }
     document.querySelectorAll('.vf-tag').forEach(x=>x.classList.remove('jumped'));
     document.querySelectorAll('.control-card').forEach(x=>x.classList.remove('highlight'));
     b.classList.add('jumped'); card.classList.add('highlight');
-    card.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),120);
     setTimeout(()=>b.classList.remove('jumped'),1300);
   }));
 
@@ -376,6 +663,9 @@
     state.gridOn=on;
     $('vfGrid').hidden=!on;
     $('gridBtn').classList.toggle('on',on);
+    // 九宫格线与中央对焦框同时出现会互相干扰：开网格时隐藏四角框，关网格后恢复
+    const brackets=$('focusBrackets');
+    if(brackets) brackets.hidden=!!on;
   }
   $('gridBtn').addEventListener('click',()=>setGrid(!state.gridOn));
 
@@ -419,16 +709,20 @@
     $('briefOverlay').hidden=true;
     state.zoom=1; applyTransform(); // 每关从标准视角开始
     setGuide(LEVEL_COMP[current.level.id]); // 指引与关卡目标联动
-    go('shoot'); openCamera();
+    go('shoot');
+    // 从“下一关”进入时当前历史位已是 shoot（仅关卡不同），用 replace 避免重复栈
+    if(window.history.state && window.history.state.page==='shoot') replacePage('shoot');
+    else pushPage('shoot');
+    openCamera();
     setTimeout(maybeShowFirstTip,900); // 首次进入给一次操作引导
   });
   ['rngAperture','rngShutter','rngIso','rngWb'].forEach(id=>$(id).addEventListener('input',renderPreview));
   document.querySelectorAll('.focus-opt').forEach(b=>b.addEventListener('click',()=>{ state.focus=b.dataset.focus; renderPreview(); }));
   $('advancedToggle').addEventListener('click',()=>{
-    const body=$('advancedBody'), open=body.hidden;
-    body.hidden=!open;
-    $('advancedToggle').setAttribute('aria-expanded',open?'true':'false');
-    $('advancedChevron').textContent=open?'▾':'▸';
+    setAdvanced($('advancedBody').hidden);
+  });
+  $('consoleToggle').addEventListener('click',()=>{
+    setConsole(!$('page-shoot').classList.contains('console-collapsed'),true);
   });
 
   /* ---------- 摄像头（含竞态修复） ---------- */
@@ -438,7 +732,9 @@
     state.camReady=false; $('previewVideo').srcObject=null;
   }
   function setBanner(text,retry,visible){
-    $('camBanner').hidden=!visible;
+    const banner=$('camBanner');
+    banner.hidden=!visible;
+    banner.dataset.state = !visible ? 'off' : (retry ? 'error' : 'pending');
     $('camBannerText').textContent=text;
     $('camRetryBtn').hidden=!retry;
   }
@@ -686,7 +982,7 @@
       const target=assessed?(k==='focus'?P.focus:fmtRange(P[k],k)):'本关不考核';
       const status=hit===true?'✓ 命中':hit===false?'✗ 偏离':'— 不考核';
       const valCls=hit===true?'ok':hit===false?'off':'na';
-      const pct=hit===true?100:hit===false?30:100;
+      const pct=hit===true?100:hit===false?30:0;
       row.innerHTML=
         '<div class="sd-line">'+
           '<span class="sd-name">'+PL[k]+'</span>'+
@@ -726,6 +1022,13 @@
       $('resultLightText').textContent=`${live.light.label} · 平均亮度 ${live.light.mean}/255，高光 ${live.light.over}% / 暗部 ${live.light.under}%（实测仅供参考，不计入得分）`;
     } else lr.hidden=true;
     $('resultScore').textContent=r.score;
+    // 评分环：按本关可拿满分（考核项*20 + 全中奖励10）换算比例
+    const maxScore=Math.max(1,r.keys.length*20+10);
+    const badge=$('scoreBadge');
+    if(badge){
+      badge.style.setProperty('--p', Math.round(clamp(r.score/maxScore,0,1)*100));
+      badge.classList.toggle('perfect', !!r.perfect);
+    }
     $('resultTitle').textContent=review.title;
     $('resultText').textContent=review.text;
     const cc=$('resultCorrect');
@@ -745,21 +1048,278 @@
     $('recapNext').textContent = used
       ? '✓ 与本关推荐一致，做对了。保持这个思路，下一关再换一种构图练练手。'
       : '本关推荐的是「'+recComp.name+'」：'+recComp.tip+' 下次可以优先试这个。';
-    commitResult(lv,r); go('result');
+    commitResult(lv,r); go('result'); pushPage('result');
   }
 
   /* ---------- 事件 ---------- */
-  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{ renderLevels(b.dataset.mode); go('levels'); }));
-  $('backHome').addEventListener('click',()=>{ stopCamera(); renderHome(); go('home'); });
-  $('backLevels').addEventListener('click',()=>{ stopCamera(); renderLevels(current.mode); go('levels'); });
+  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
+    renderLevels(b.dataset.mode); go('levels'); pushPage('levels');
+  }));
+  // 应用内返回统一走历史栈；popstate 会先处理弹层，再回到对应页面
+  $('backHome').addEventListener('click',()=>window.history.back());
+  $('backLevels').addEventListener('click',()=>window.history.back());
   $('captureBtn').addEventListener('click',capture);
-  $('retryBtn').addEventListener('click',()=>{ state.focus='AF-S'; state.zoom=1; applyTransform(); renderPreview(); go('shoot'); openCamera(); });
+  $('retryBtn').addEventListener('click',()=>backWithIntent('retry'));
   $('nextBtn').addEventListener('click',()=>{
-    stopCamera();
     const ni=current.levelIdx+1;
-    if(ni<3){ current.levelIdx=ni; openShoot(); }
-    else { renderLevels(current.mode); go('levels'); }
+    if(ni>=3){
+      // 结果页与拍摄页两条历史一起回退到关卡列表
+      try{ window.history.go(-2); }catch(e){}
+      setTimeout(()=>{
+        if(activePage()!=='levels'){
+          stopCamera(); renderLevels(current.mode); go('levels'); replacePage('levels');
+        }
+      },450);
+    }else{
+      backWithIntent('next');
+    }
   });
+
+  /* ---------- 结果页：构图技巧动态图文浮窗 ---------- */
+  const tech = { key:'grid', beat:0, playing:true, timer:null };
+  const techPerson = (x,y,s=1) =>
+    `<g transform="translate(${x} ${y}) scale(${s})" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.5)" stroke-width="2">
+      <circle cx="0" cy="-56" r="10"/>
+      <path d="M0 -43 C-12 -43 -17 -32 -17 -16 L-20 0 H20 L17 -16 C17 -32 12 -43 0 -43Z"/>
+    </g>`;
+  const techBg = `
+    <path d="M0 176 C54 150 92 160 132 146 C184 128 220 146 258 134 C302 121 330 132 360 124 V220 H0Z" fill="rgba(255,255,255,.045)"/>
+    <path d="M0 192 C70 176 126 186 186 176 C248 166 304 176 360 162 V220 H0Z" fill="rgba(255,138,61,.045)"/>
+    <line x1="0" y1="190" x2="360" y2="190" stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>`;
+  const TECH_SVG = {
+    grid: techBg + `
+      <g data-show="0 1 2">
+        <line class="tg-line tg-flow" x1="120" y1="0" x2="120" y2="220"/><line class="tg-line tg-flow" x1="240" y1="0" x2="240" y2="220"/>
+        <line class="tg-line tg-flow" x1="0" y1="73" x2="360" y2="73"/><line class="tg-line tg-flow" x1="0" y1="147" x2="360" y2="147"/>
+        <text class="tg-text tg-hl" x="14" y="43">三分线 / 交点</text>
+      </g>
+      <g data-show="1">
+        ${techPerson(239,188,.92)}
+        <rect class="tg-box tg-red" x="216" y="116" width="47" height="72" rx="10"/>
+        <circle class="tg-dot" cx="240" cy="147" r="7"/>
+        <text class="tg-text" x="267" y="151">交点</text>
+        <text class="tg-text tg-sub" x="14" y="207">中远景：人物放交点</text>
+      </g>
+      <g data-show="2">
+        <rect class="tg-box tg-green" x="194" y="43" width="92" height="74" rx="10"/>
+        <circle class="tg-dot green" cx="240" cy="73" r="6"/>
+        <path class="tg-arrow tg-green" d="M258 84 H326 M318 76 L326 84 L318 92"/>
+        <text class="tg-text" x="260" y="106">视线留白</text>
+        <text class="tg-text tg-sub" x="14" y="207">近景：眼睛对齐上方横线</text>
+      </g>`,
+    center: techBg + `
+      <g data-show="0 1 2">
+        <line class="tg-line tg-flow" x1="180" y1="0" x2="180" y2="220"/>
+        <line class="tg-line tg-flow" x1="0" y1="110" x2="360" y2="110"/>
+        <text class="tg-text tg-hl" x="14" y="43">中轴</text>
+      </g>
+      <g data-show="1">
+        ${techPerson(180,188,.94)}
+        <rect class="tg-box tg-red" x="153" y="114" width="54" height="74" rx="11"/>
+        <circle class="tg-dot" cx="180" cy="146" r="6"/>
+        <text class="tg-text" x="214" y="150">视觉中心</text>
+      </g>
+      <g data-show="2">
+        <path class="tg-bracket" d="M74 54 H52 V166 H74 M286 54 H308 V166 H286"/>
+        <text class="tg-text tg-sub" x="84" y="199">两侧留白均匀 · 背景做减法</text>
+      </g>`,
+    diag: techBg + `
+      <g data-show="0 1 2">
+        <path class="tg-line tg-flow" d="M28 198 L330 24"/>
+        <path class="tg-line tg-faint" d="M76 214 L352 55"/>
+        <text class="tg-text tg-hl" x="14" y="43">斜线方向</text>
+      </g>
+      <g data-show="1">
+        ${techPerson(132,188,.9)}
+        <rect class="tg-box tg-red" x="108" y="116" width="48" height="72" rx="10"/>
+        <circle class="tg-dot" cx="132" cy="146" r="6"/>
+        <text class="tg-text" x="160" y="150">主体沿线</text>
+      </g>
+      <g data-show="2">
+        <path class="tg-arrow tg-green" d="M54 184 L142 133 M129 130 L142 133 L136 146"/>
+        <text class="tg-text tg-sub" x="176" y="78">斜线增强动势与张力</text>
+      </g>`,
+    lead: techBg + `
+      <path class="tg-road" d="M112 220 L169 102 L191 102 L248 220Z"/>
+      <g data-show="0 1 2">
+        <path class="tg-line tg-green" d="M18 220 L169 102 M342 220 L191 102"/>
+        <path class="tg-line tg-flow tg-faint" d="M92 220 L174 106 M268 220 L186 106"/>
+        <text class="tg-text tg-hl" x="14" y="43">汇聚线</text>
+      </g>
+      <g data-show="1">
+        <path class="tg-arrow tg-green tg-flow" d="M74 208 L150 121 M137 123 L150 121 L148 134"/>
+        <path class="tg-arrow tg-green tg-flow" d="M286 208 L210 121 M212 134 L210 121 L223 123"/>
+      </g>
+      <g data-show="2">
+        ${techPerson(180,114,.27)}
+        <circle class="tg-dot green" cx="180" cy="103" r="6"/>
+        <rect class="tg-box tg-green" x="166" y="82" width="29" height="34" rx="6"/>
+        <text class="tg-text" x="202" y="101">主体落点</text>
+      </g>`,
+    fore: techBg + `
+      <g data-show="0 1 2">
+        <ellipse class="tg-fore" cx="48" cy="181" rx="62" ry="36"/>
+        <circle class="tg-fore" cx="24" cy="151" r="25"/><circle class="tg-fore" cx="76" cy="158" r="22"/>
+        <text class="tg-biglabel" x="28" y="170">前景</text>
+      </g>
+      <g data-show="1 2">
+        ${techPerson(218,188,.9)}
+        <rect class="tg-box tg-red" x="195" y="116" width="47" height="72" rx="10"/>
+        <text class="tg-biglabel" x="196" y="108">中景</text>
+      </g>
+      <g data-show="2">
+        <rect class="tg-box tg-blue" x="262" y="92" width="70" height="58" rx="8"/>
+        <text class="tg-biglabel blue" x="272" y="84">远景</text>
+        <text class="tg-text tg-sub" x="104" y="207">前 · 中 · 后三层叠加</text>
+      </g>`,
+    sym: techBg + `
+      <g data-show="0 1 2">
+        <line class="tg-line tg-blue tg-flow" x1="180" y1="18" x2="180" y2="198"/>
+        <text class="tg-text tg-hl blue" x="190" y="32">对称轴</text>
+      </g>
+      <g data-show="1">
+        <rect class="tg-col" x="62" y="74" width="22" height="112" rx="3"/><rect class="tg-col" x="276" y="74" width="22" height="112" rx="3"/>
+        <path class="tg-col" d="M54 74 H92 L86 58 H60Z"/><path class="tg-col" d="M268 74 H306 L300 58 H274Z"/>
+        ${techPerson(180,188,.86)}
+      </g>
+      <g data-show="2">
+        <line class="tg-line tg-faint" x1="34" y1="190" x2="326" y2="190"/>
+        <path class="tg-arrow tg-blue" d="M126 202 H234 M226 195 L234 202 L226 209"/>
+        <text class="tg-text tg-sub" x="105" y="216">倒影 / 左右呼应 · 留一个破局点</text>
+      </g>`,
+    frame: techBg + `
+      <g data-show="0 1 2">
+        <rect class="tg-frame" x="58" y="22" width="244" height="178" rx="11"/>
+        <rect class="tg-frame-inner" x="72" y="36" width="216" height="150" rx="7"/>
+        <text class="tg-text tg-hl" x="82" y="58">天然画框</text>
+      </g>
+      <g data-show="1">
+        ${techPerson(180,182,.78)}
+        <rect class="tg-box tg-red" x="158" y="120" width="44" height="62" rx="9"/>
+        <text class="tg-text" x="210" y="151">框住主体</text>
+      </g>
+      <g data-show="2">
+        <path class="tg-arrow tg-green" d="M94 176 H142 M134 168 L142 176 L134 184"/>
+        <text class="tg-text tg-sub" x="88" y="214">框内简洁 · 框外做层次</text>
+      </g>`,
+    tri: techBg + `
+      <g data-show="0 1 2">
+        <polygon class="tg-tri" points="84,184 180,54 276,184"/>
+        <circle class="tg-dot" cx="84" cy="184" r="7"/><circle class="tg-dot" cx="180" cy="54" r="7"/><circle class="tg-dot" cx="276" cy="184" r="7"/>
+        <text class="tg-text tg-hl" x="14" y="43">三个视觉支点</text>
+      </g>
+      <g data-show="1">
+        <text class="tg-text" x="96" y="178">前景点</text><text class="tg-text" x="190" y="58">高点</text><text class="tg-text" x="286" y="178">呼应点</text>
+      </g>
+      <g data-show="2">
+        ${techPerson(180,184,.76)}
+        <text class="tg-text tg-sub" x="102" y="211">不等边三角更自然 · 高低错落</text>
+      </g>`
+  };
+
+  function techRelatedLevels(key){
+    return Object.keys(LEVEL_COMP).filter(id=>LEVEL_COMP[id]===key).map(id=>{
+      const mode=Object.keys(LEVELS).find(m=>LEVELS[m].some(lv=>lv.id===id));
+      const idx=LEVELS[mode].findIndex(lv=>lv.id===id);
+      return { id, mode, idx, name:LEVELS[mode][idx].name, modeName:MODES[mode].name };
+    });
+  }
+  function renderTechTabs(){
+    const box=$('techTabs'); box.innerHTML='';
+    Object.keys(COMPOSITIONS).forEach(key=>{
+      const c=COMPOSITIONS[key];
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='tech-tab'+(key===tech.key?' on':'');
+      b.dataset.key=key;
+      b.setAttribute('role','tab');
+      b.innerHTML='<i>'+c.icon+'</i><span>'+c.name.replace('构图','')+'</span>';
+      b.addEventListener('click',()=>selectTech(key));
+      box.appendChild(b);
+    });
+  }
+  function setTechBeat(beat){
+    const guide=TECH_GUIDES[tech.key];
+    const count=guide.steps.length;
+    tech.beat=(beat+count)%count;
+    const stage=$('techStage');
+    if(stage) stage.dataset.beat=String(tech.beat);
+    $('techBeatLabel').textContent=(tech.beat+1)+' / '+count;
+    document.querySelectorAll('#techSteps li').forEach((li,i)=>li.classList.toggle('on',i===tech.beat));
+    document.querySelectorAll('#techDots i').forEach((dot,i)=>dot.classList.toggle('on',i===tech.beat));
+  }
+  function stopTechTimer(){
+    if(tech.timer){ clearInterval(tech.timer); tech.timer=null; }
+  }
+  function startTechTimer(){
+    stopTechTimer();
+    if(tech.playing){
+      tech.timer=setInterval(()=>setTechBeat(tech.beat+1),3400);
+    }
+  }
+  function selectTech(key){
+    if(!TECH_GUIDES[key]) key='grid';
+    tech.key=key; tech.beat=0; tech.playing=true;
+    const guide=TECH_GUIDES[key], comp=COMPOSITIONS[key];
+    document.querySelectorAll('.tech-tab').forEach(b=>b.classList.toggle('on',b.dataset.key===key));
+    $('techTitle').textContent=comp.name;
+    $('techGroup').textContent=guide.group;
+    $('techClaim').textContent=guide.claim;
+    $('techSvg').innerHTML=TECH_SVG[key]||TECH_SVG.grid;
+    $('techImg').src='images/'+guide.cover+'.jpg';
+    const modeName=MODES[current.mode]?MODES[current.mode].name:'人像';
+    $('techSceneMode').textContent=modeName+'模式怎么用';
+    $('techSceneTip').textContent=guide.modeTips[current.mode]||guide.modeTips.p;
+    const steps=$('techSteps'); steps.innerHTML='';
+    guide.steps.forEach((s,i)=>{
+      const li=document.createElement('li');
+      li.innerHTML='<b>'+(i+1)+'</b><span>'+s+'</span>';
+      li.addEventListener('click',()=>{ setTechBeat(i); startTechTimer(); });
+      steps.appendChild(li);
+    });
+    $('techMisses').innerHTML=guide.misses.map(m=>'<li>'+m+'</li>').join('');
+    const rel=techRelatedLevels(key);
+    $('techLevels').innerHTML='<span class="tl-label">对应关卡</span>'+rel.map(l=>{
+      const cur=current.level && current.level.id===l.id;
+      return '<span class="tech-level-chip'+(cur?' cur':'')+'">'+l.modeName+' · '+l.name+(cur?' · 当前':'')+'</span>';
+    }).join('');
+    const dots=$('techDots'); dots.innerHTML='';
+    guide.steps.forEach((s,i)=>{
+      const d=document.createElement('i');
+      d.addEventListener('click',()=>{ setTechBeat(i); startTechTimer(); });
+      dots.appendChild(d);
+    });
+    $('techPlay').textContent='暂停';
+    setTechBeat(0);
+    startTechTimer();
+  }
+  function openTechGuide(key){
+    const rec=current.level ? LEVEL_COMP[current.level.id] : 'grid';
+    $('techLevelHint').textContent=current.level
+      ? '本关「'+current.level.name+'」推荐：'+COMPOSITIONS[rec].name
+      : '八种常用构图 · 动态分步示意';
+    selectTech(key||rec);
+    $('techOverlay').hidden=false;
+    const dot=$('techFabDot'); if(dot) dot.hidden=true;
+  }
+  function closeTechGuide(){
+    if($('techOverlay').hidden) return;
+    $('techOverlay').hidden=true;
+    stopTechTimer();
+  }
+  $('techFab').addEventListener('click',()=>openTechGuide());
+  const techInline=$('techOpenInline');
+  if(techInline) techInline.addEventListener('click',()=>openTechGuide());
+  $('techClose').addEventListener('click',closeTechGuide);
+  $('techOverlay').addEventListener('click',e=>{ if(e.target===$('techOverlay')) closeTechGuide(); });
+  $('techPrev').addEventListener('click',()=>{ setTechBeat(tech.beat-1); startTechTimer(); });
+  $('techNext').addEventListener('click',()=>{ setTechBeat(tech.beat+1); startTechTimer(); });
+  $('techPlay').addEventListener('click',()=>{
+    tech.playing=!tech.playing;
+    $('techPlay').textContent=tech.playing?'暂停':'播放';
+    startTechTimer();
+  });
+  renderTechTabs();
 
   /* ---------- 全屏看图灯箱：原图 dataURL，不重新编码、不掉画质 ---------- */
   const lb={ scale:1, x:0, y:0, min:1, max:4, startDist:0, startScale:1, dragging:false, sx:0, sy:0, ox:0, oy:0 };
@@ -839,39 +1399,6 @@
   $('ftClose').addEventListener('click',dismissFirstTip);
   $('ftOk').addEventListener('click',dismissFirstTip);
 
-  /* ---------- PWA 安装引导 ---------- */
-  let deferredPrompt=null;
-  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-  const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
-  function initPWA(){
-    const btn=$('installBtn');
-    if(isStandalone()){ btn.hidden=true; return; }
-    window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; btn.hidden=false; });
-    if(isIOS()) btn.hidden=false;
-    else setTimeout(()=>{ if(!deferredPrompt) btn.hidden=false; },1200);
-    btn.addEventListener('click',async()=>{
-      if(deferredPrompt){
-        deferredPrompt.prompt(); await deferredPrompt.userChoice;
-        deferredPrompt=null; btn.hidden=true;
-      } else {
-        const steps = isIOS()
-          ? [['1','点击底部中间的 <b>分享按钮</b> ⬆'],['2','向下找到 <b>添加到主屏幕</b>'],['3','点右上角 <b>添加</b>，桌面出现图标']]
-          : [['1','点击浏览器 <b>菜单</b>（⋮ 或 ≡）'],['2','选择 <b>添加到主屏幕 / 安装应用</b>'],['3','确认后即可全屏打开']];
-        const box=$('installSteps'); box.innerHTML='';
-        steps.forEach(([n,html])=>{
-          const row=document.createElement('div'); row.className='sheet-step';
-          const badge=document.createElement('i'); badge.textContent=n;
-          const txt=document.createElement('span'); txt.innerHTML=html;
-          row.appendChild(badge); row.appendChild(txt); box.appendChild(row);
-        });
-        $('installTitle').textContent=isIOS()?'添加到主屏幕':'安装到桌面';
-        $('installOverlay').hidden=false;
-      }
-    });
-    $('installClose').addEventListener('click',()=>{ $('installOverlay').hidden=true; });
-    $('installOverlay').addEventListener('click',e=>{ if(e.target===$('installOverlay')) $('installOverlay').hidden=true; });
-  }
-
   /* ---------- 初始化 ---------- */
   /* native-shell: service worker disabled */
   /* native-shell: LIB already inlined via library-inline.js */
@@ -880,5 +1407,5 @@
   initPinch();
   initLightboxGestures();
   syncWmSwitch();
-  initPWA();
+  setGrid(state.gridOn);
 })();
