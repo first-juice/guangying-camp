@@ -510,7 +510,7 @@
   }
 
   /* ---------- 拍摄页 ---------- */
-  const APP_VERSION='v3.4';
+  const APP_VERSION='1.0.0';
   // 不同 Android WebView/机型对前置预览的初始方向处理不一致，允许分别校准并持久化
   const state={
     stream:null, camReady:false, openSeq:0, facing:'environment', sample:'',
