@@ -510,11 +510,11 @@
   /* ---------- 拍摄页 ---------- */
   const state={ stream:null, camReady:false, openSeq:0, facing:'environment', sample:'', focus:'AF-S', guide:'', gridOn:false, zoom:1 };
   const ZMIN=0.5, ZMAX=5;
-  // 统一变换：镜头缩放 + 前置镜像（两者叠加，避免互相覆盖）
+  // 统一变换：目前仅保留镜头缩放，前后置方向均不镜像
   function applyTransform(){
     const z=state.zoom;
-    const mirror=state.camReady && state.facing==='user';
-    $('previewVideo').style.transform=`scale(${z.toFixed(3)}) scaleX(${mirror?-1:1})`;
+    // 前后置预览均保持原始左右方向，不做自拍镜像，避免学员取景方向与实际场景相反
+    $('previewVideo').style.transform=`scale(${z.toFixed(3)})`;
     $('previewImg').style.transform=`scale(${z.toFixed(3)})`;
   }
   let zoomTipTimer=0;
@@ -925,7 +925,7 @@
       const base=makeCanvas(w,h), bx=base.getContext('2d');
       bx.imageSmoothingEnabled=true; bx.imageSmoothingQuality='high';
       bx.save();
-      if(state.facing==='user'){ bx.translate(w,0); bx.scale(-1,1); }
+      // 前置成片同样不做水平翻转，与未镜像的取景器和实际场景保持一致
       if(c.pad>=1){
         bx.drawImage(frame.img,c.srcX,c.srcY,c.srcW,c.srcH,0,0,w,h);
       }else{
