@@ -1,0 +1,173 @@
+name: 构建正式版 Android（APK/AAB）
+
+on:
+  workflow_dispatch:
+    inputs:
+      versionName:
+        description: 版本名（例如 1.0.0）
+        required: true
+        default: 1.0.0
+      versionCode:
+        description: 整数版本号（每次正式发布递增）
+        required: true
+        default: '1'
+      buildAab:
+        description: 同时构建应用商店 AAB
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: 签名构建 Release 包
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      VERSION_NAME: ${{ inputs.versionName }}
+      VERSION_CODE: ${{ inputs.versionCode }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 安装 Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 配置 Android SDK
+        run: |
+          if [ -z "$ANDROID_HOME" ]; then export ANDROID_HOME=/usr/local/lib/android/sdk; fi
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          test -d "$ANDROID_HOME"
+
+      - name: 校验并转换签名密钥
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "::error::缺少 Secret ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "::error::缺少 Secret ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.p12"
+          chmod 600 "$RUNNER_TEMP/upload-keystore.p12"
+
+          SRC_ALIAS="$(keytool -J-Duser.language=en -list \
+            -keystore "$RUNNER_TEMP/upload-keystore.p12" \
+            -storetype PKCS12 \
+            -storepass "$KEYSTORE_PASSWORD" \
+            | sed -n 's/^[Aa]lias name: //p' | head -n1 | tr -d '\r\n ')"
+
+          test -n "$SRC_ALIAS" || { echo "::error::无法读取 keystore 别名，请检查密码或密钥格式"; exit 1; }
+          echo "读取到源密钥条目（不输出密钥内容）"
+
+          keytool -importkeystore \
+            -srckeystore "$RUNNER_TEMP/upload-keystore.p12" \
+            -srcstoretype PKCS12 \
+            -srcstorepass "$KEYSTORE_PASSWORD" \
+            -srcalias "$SRC_ALIAS" \
+            -destkeystore "$RUNNER_TEMP/guangying-release.p12" \
+            -deststoretype PKCS12 \
+            -deststorepass "$KEYSTORE_PASSWORD" \
+            -destkeypass "$KEYSTORE_PASSWORD" \
+            -destalias guangying \
+            -noprompt
+
+          chmod 600 "$RUNNER_TEMP/guangying-release.p12"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/guangying-release.p12" >> "$GITHUB_ENV"
+
+      - name: 安装依赖并生成 Android 工程
+        run: |
+          npm install
+          if [ ! -d android ]; then npx cap add android; fi
+
+      - name: 写入摄像头权限与返回键原生配置
+        run: |
+          mkdir -p android/app/src/main/java/com/guangying/camp
+          cp native-overwrite/MainActivity.java android/app/src/main/java/com/guangying/camp/MainActivity.java
+          cp native-overwrite/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+
+      - name: 同步网页资源
+        run: npx cap sync android
+
+      - name: 注入版本号与 Release 签名配置
+        run: |
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          // ===== Release signing injected by CI (do not commit secrets) =====
+          android {
+              defaultConfig {
+                  versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+                  versionName (System.getenv("VERSION_NAME") ?: "1.0.0")
+              }
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias "guangying"
+                      keyPassword System.getenv("KEYSTORE_PASSWORD")
+                      storeType "PKCS12"
+                      enableV1Signing true
+                      enableV2Signing true
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+
+      - name: 编译已签名 Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: 编译 Release AAB
+        if: ${{ inputs.buildAab == true }}
+        run: |
+          cd android
+          ./gradlew :app:bundleRelease --no-daemon --stacktrace
+
+      - name: 验证 APK 签名
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          BT_DIR="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)"
+          "$BT_DIR/apksigner" verify --verbose --print-certs "$APK" | sed -n '1,12p'
+
+      - name: 整理产物文件名
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          APK_OUT="guangying-camp-${VERSION_NAME}-${VERSION_CODE}-release.apk"
+          cp "$APK_SRC" "dist/$APK_OUT"
+          echo "APK_OUT=$APK_OUT" >> "$GITHUB_ENV"
+
+          if [ "${{ inputs.buildAab }}" = "true" ]; then
+            AAB_SRC="android/app/build/outputs/bundle/release/app-release.aab"
+            AAB_OUT="guangying-camp-${VERSION_NAME}-${VERSION_CODE}-release.aab"
+            test -f "$AAB_SRC"
+            cp "$AAB_SRC" "dist/$AAB_OUT"
+            echo "AAB_OUT=$AAB_OUT" >> "$GITHUB_ENV"
+          fi
+
+      - name: 上传 APK 与 AAB 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: guangying-camp-release-v${{ inputs.versionName }}-${{ inputs.versionCode }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 90
