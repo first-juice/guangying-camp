@@ -15,9 +15,13 @@ on:
         description: 同时构建应用商店 AAB
         type: boolean
         default: true
+      publishRelease:
+        description: 创建/更新公开 GitHub Release
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
@@ -176,6 +180,12 @@ jobs:
             echo "AAB_OUT=$AAB_OUT" >> "$GITHUB_ENV"
           fi
 
+      - name: 生成 SHA-256 校验文件
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: 上传 APK 与 AAB 产物
         uses: actions/upload-artifact@v4
         with:
@@ -183,3 +193,31 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 90
+
+      - name: 发布 GitHub Release
+        if: ${{ inputs.publishRelease == true }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: v${{ inputs.versionName }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          cat > "$NOTES_FILE" <<EOF
+          ## 光影训练营 $VERSION_NAME
+
+          - Android 正式签名 Release 包（versionCode $VERSION_CODE）
+          - APK 可直接安装分发；AAB 用于应用商店
+          - 前置摄像头取景/成片方向可在拍摄页“镜像”面板中校准并自动保存
+
+          安装前如已安装 Debug 或其他签名版本，需先卸载旧版（本地训练记录会被清除）。
+          EOF
+
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" dist/* --clobber
+          else
+            gh release create "$TAG_NAME" dist/* \
+              --target "$GITHUB_SHA" \
+              --title "光影训练营 $VERSION_NAME" \
+              --notes-file "$NOTES_FILE" \
+              --latest
+          fi
