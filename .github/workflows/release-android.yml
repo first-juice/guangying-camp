@@ -60,13 +60,25 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.p12"
           chmod 600 "$RUNNER_TEMP/upload-keystore.p12"
 
-          SRC_ALIAS="$(keytool -J-Duser.language=en -list \
+          KEYTOOL_OUT="$(keytool -J-Duser.language=en -J-Duser.country=US -list -v \
             -keystore "$RUNNER_TEMP/upload-keystore.p12" \
             -storetype PKCS12 \
-            -storepass "$KEYSTORE_PASSWORD" \
-            | sed -n 's/^[Aa]lias name: //p' | head -n1 | tr -d '\r\n ')"
+            -storepass "$KEYSTORE_PASSWORD" 2>&1)"
 
-          test -n "$SRC_ALIAS" || { echo "::error::无法读取 keystore 别名，请检查密码或密钥格式"; exit 1; }
+          SRC_ALIAS="$(printf '%s\n' "$KEYTOOL_OUT" \
+            | sed -n 's/^Alias name:[[:space:]]*//p' | head -n1 | tr -d '\r\n')"
+
+          if [ -z "$SRC_ALIAS" ]; then
+            # 兼容非 verbose 输出：alias, date, PrivateKeyEntry, ...
+            SRC_ALIAS="$(printf '%s\n' "$KEYTOOL_OUT" \
+              | awk -F',' '/PrivateKeyEntry/ { gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit }')"
+          fi
+
+          if [ -z "$SRC_ALIAS" ]; then
+            echo "::error::无法读取 keystore 别名，请检查密码或密钥格式"
+            printf '%s\n' "$KEYTOOL_OUT" | sed -E 's/[0-9A-Fa-f:]{20,}/[fingerprint]/g' | tail -n 30
+            exit 1
+          fi
           echo "读取到源密钥条目（不输出密钥内容）"
 
           keytool -importkeystore \
