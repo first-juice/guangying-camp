@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>光影训练营 · 四模式十二关</title>
-<link rel="stylesheet" href="style.css?v=20261219-cam2">
+<link rel="stylesheet" href="style.css?v=20261219-cam3">
 </head>
 <body>
 <div id="app">
@@ -157,7 +157,23 @@
           <button class="vf-tool" id="zoomResetBtn" title="复位到 1× 标准视角">1× 复位</button>
           <button class="vf-tool" id="gridBtn" title="九宫格引导开关">⊞ 网格</button>
           <button class="vf-tool" id="aiGuideBtn" title="AI 构图指引">✦ 指引</button>
+          <button class="vf-tool mirror-btn" id="mirrorBtn" title="校准前置摄像头画面方向" aria-controls="mirrorPanel">◧ 镜像</button>
           <button class="cam-flip" id="camFlipBtn" title="切换前后置摄像头">⇄ 翻转</button>
+        </div>
+        <div class="mirror-panel" id="mirrorPanel" hidden>
+          <div class="mp-head">
+            <b>前置画面方向</b>
+            <button id="mirrorClose" aria-label="关闭方向校准">×</button>
+          </div>
+          <label class="mp-row">
+            <span>取景器左右镜像</span>
+            <input type="checkbox" id="previewMirrorChk">
+          </label>
+          <label class="mp-row">
+            <span>成片左右镜像</span>
+            <input type="checkbox" id="captureMirrorChk">
+          </label>
+          <p>如果预览和照片方向不一致，可分别校准；选择会自动保存。<em id="mirrorVersion"></em></p>
         </div>
         <div class="guide-note" id="guideNote" hidden></div>
         <div class="vf-tags" id="vfTags">
@@ -354,6 +370,6 @@
     <div class="lb-foot"><span id="lbScale">1.0×</span><button id="lbReset">复位</button></div>
   </div>
 <script src="library-inline.js"></script>
-<script src="app.js?v=20261219-cam2"></script>
+<script src="app.js?v=20261219-cam3"></script>
 </body>
 </html>

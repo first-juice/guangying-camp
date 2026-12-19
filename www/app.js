@@ -359,6 +359,7 @@
   function hideTopLayer(){
     if(!$('lightbox').hidden){ closeLightbox(); return true; }
     if(!$('techOverlay').hidden){ closeTechGuide(); return true; }
+    if(!$('mirrorPanel').hidden){ $('mirrorPanel').hidden=true; return true; }
     if(!$('firstTip').hidden){ dismissFirstTip(); return true; }
     if(!$('aiPanel').hidden){ $('aiPanel').hidden=true; return true; }
     if(!$('briefOverlay').hidden){ $('briefOverlay').hidden=true; return true; }
@@ -368,6 +369,7 @@
     if(!$('lightbox').hidden) closeLightbox();
     if(!$('techOverlay').hidden) closeTechGuide();
     if(!$('firstTip').hidden) dismissFirstTip();
+    $('mirrorPanel').hidden=true;
     $('aiPanel').hidden=true;
     $('briefOverlay').hidden=true;
   }
@@ -508,14 +510,36 @@
   }
 
   /* ---------- 拍摄页 ---------- */
-  const state={ stream:null, camReady:false, openSeq:0, facing:'environment', sample:'', focus:'AF-S', guide:'', gridOn:false, zoom:1 };
+  const APP_VERSION='v3.4';
+  // 不同 Android WebView/机型对前置预览的初始方向处理不一致，允许分别校准并持久化
+  const state={
+    stream:null, camReady:false, openSeq:0, facing:'environment', sample:'',
+    focus:'AF-S', guide:'', gridOn:false, zoom:1,
+    previewMirror:loadJSON('gy2_preview_mirror',true),
+    captureMirror:loadJSON('gy2_capture_mirror',true)
+  };
   const ZMIN=0.5, ZMAX=5;
-  // 统一变换：镜头缩放 + 前置自拍镜像（预览与成片使用同一方向）
+  function syncMirrorUI(){
+    const front=state.facing==='user';
+    const btn=$('mirrorBtn');
+    if(btn){
+      btn.disabled=!front;
+      btn.classList.toggle('on', front && !!state.previewMirror);
+      btn.setAttribute('aria-pressed', String(front && !!state.previewMirror));
+    }
+    const pc=$('previewMirrorChk'), cc=$('captureMirrorChk');
+    if(pc) pc.checked=!!state.previewMirror;
+    if(cc) cc.checked=!!state.captureMirror;
+    const ver=$('mirrorVersion');
+    if(ver) ver.textContent='版本 '+APP_VERSION+' · 设置仅作用于前置摄像头';
+  }
+  // 统一变换：镜头缩放 + 用户校准的前置预览镜像
   function applyTransform(){
     const z=state.zoom;
-    const mirror=state.camReady && state.facing==='user';
+    const mirror=state.camReady && state.facing==='user' && !!state.previewMirror;
     $('previewVideo').style.transform=`scale(${z.toFixed(3)}) scaleX(${mirror?-1:1})`;
     $('previewImg').style.transform=`scale(${z.toFixed(3)})`;
+    syncMirrorUI();
   }
   let zoomTipTimer=0;
   function showZoomTip(){
@@ -669,6 +693,27 @@
   }
   $('gridBtn').addEventListener('click',()=>setGrid(!state.gridOn));
 
+  function setMirrorPanel(open){
+    const panel=$('mirrorPanel');
+    if(panel) panel.hidden=!open;
+  }
+  $('mirrorBtn').addEventListener('click',()=>{
+    if($('mirrorBtn').disabled) return;
+    setMirrorPanel($('mirrorPanel').hidden);
+  });
+  $('mirrorClose').addEventListener('click',()=>setMirrorPanel(false));
+  $('previewMirrorChk').addEventListener('change',e=>{
+    state.previewMirror=!!e.target.checked;
+    saveJSON('gy2_preview_mirror',state.previewMirror);
+    applyTransform();
+  });
+  $('captureMirrorChk').addEventListener('change',e=>{
+    state.captureMirror=!!e.target.checked;
+    saveJSON('gy2_capture_mirror',state.captureMirror);
+    syncMirrorUI();
+  });
+  syncMirrorUI();
+
   function setGuide(key){
     state.guide=key;
     document.querySelectorAll('#guideSvg g[data-guide]').forEach(g=>g.classList.toggle('on',g.dataset.guide===key));
@@ -695,6 +740,7 @@
 
   /* ---------- 开场构图任务卡 ---------- */
   function showBrief(){
+    $('mirrorPanel').hidden=true;
     $('aiPanel').hidden=true;
     const lv=current.level, key=LEVEL_COMP[lv.id], c=COMPOSITIONS[key];
     $('briefLvName').textContent=MODES[current.mode].name+' · '+lv.name;
@@ -925,8 +971,8 @@
       const base=makeCanvas(w,h), bx=base.getContext('2d');
       bx.imageSmoothingEnabled=true; bx.imageSmoothingQuality='high';
       bx.save();
-      // 前置成片按自拍方向水平翻转，确保与镜像预览一致
-      if(state.facing==='user'){ bx.translate(w,0); bx.scale(-1,1); }
+      // 前置成片方向由“成片镜像”校准项控制，便于兼容预览帧与抓拍帧方向不一致的机型
+      if(state.facing==='user' && state.captureMirror){ bx.translate(w,0); bx.scale(-1,1); }
       if(c.pad>=1){
         bx.drawImage(frame.img,c.srcX,c.srcY,c.srcW,c.srcH,0,0,w,h);
       }else{

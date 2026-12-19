@@ -152,6 +152,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
   font-size:10px;letter-spacing:.5px;font-family:inherit}
 .cam-flip:active{transform:scale(.94)}
 .cam-flip:disabled{opacity:.45;cursor:default}
+.vf-tool:disabled{opacity:.42;cursor:default}
+.mirror-btn.on{background:rgba(255,138,61,.82);color:#1a1208;font-weight:700;border-color:rgba(255,190,140,.7)}
+.mirror-panel{position:absolute;top:54px;right:12px;width:min(248px,calc(100% - 24px));z-index:9;padding:12px 13px 11px;
+  border-radius:16px;color:#fff;background:rgba(18,16,14,.82);border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 14px 34px rgba(0,0,0,.38);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
+.mp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mp-head b{font-size:13px;letter-spacing:.3px}
+.mp-head button{width:26px;height:26px;border:0;border-radius:50%;color:#fff;background:rgba(255,255,255,.12);
+  font-size:18px;line-height:1;cursor:pointer;font-family:inherit}
+.mp-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 1px;font-size:12.5px;color:rgba(255,255,255,.9)}
+.mp-row input{width:18px;height:18px;accent-color:#ff8a3d;cursor:pointer}
+.mirror-panel p{margin:7px 0 0;font-size:10.5px;line-height:1.55;color:rgba(255,255,255,.62)}
+.mirror-panel em{display:block;margin-top:5px;font-style:normal;color:rgba(255,208,163,.72);font-size:10px;letter-spacing:.4px}
 .shoot-caption{position:absolute;left:12px;right:12px;bottom:12px;font-size:11px;line-height:1.5;color:#fff;
   text-shadow:0 1px 5px #000;pointer-events:none;z-index:3}
 .cam-banner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
