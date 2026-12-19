@@ -510,11 +510,11 @@
   /* ---------- 拍摄页 ---------- */
   const state={ stream:null, camReady:false, openSeq:0, facing:'environment', sample:'', focus:'AF-S', guide:'', gridOn:false, zoom:1 };
   const ZMIN=0.5, ZMAX=5;
-  // 统一变换：目前仅保留镜头缩放，前后置方向均不镜像
+  // 统一变换：镜头缩放 + 前置自拍镜像（预览与成片使用同一方向）
   function applyTransform(){
     const z=state.zoom;
-    // 前后置预览均保持原始左右方向，不做自拍镜像，避免学员取景方向与实际场景相反
-    $('previewVideo').style.transform=`scale(${z.toFixed(3)})`;
+    const mirror=state.camReady && state.facing==='user';
+    $('previewVideo').style.transform=`scale(${z.toFixed(3)}) scaleX(${mirror?-1:1})`;
     $('previewImg').style.transform=`scale(${z.toFixed(3)})`;
   }
   let zoomTipTimer=0;
@@ -759,10 +759,10 @@
       if(seq!==state.openSeq){ stream.getTracks().forEach(t=>t.stop()); return; }
       state.stream=stream;
       $('previewVideo').srcObject=stream;
-      applyTransform();
       await $('previewVideo').play();
       if(seq!==state.openSeq){ stream.getTracks().forEach(t=>t.stop()); return; }
       state.camReady=true;
+      applyTransform(); // 必须在 camReady 更新后应用前置镜像，否则预览与成片方向不一致
       $('previewVideo').hidden=false; $('previewImg').hidden=true;
       setBanner('',false,false);
       tog.textContent='摄像头已开'; tog.classList.add('on');
@@ -925,7 +925,8 @@
       const base=makeCanvas(w,h), bx=base.getContext('2d');
       bx.imageSmoothingEnabled=true; bx.imageSmoothingQuality='high';
       bx.save();
-      // 前置成片同样不做水平翻转，与未镜像的取景器和实际场景保持一致
+      // 前置成片按自拍方向水平翻转，确保与镜像预览一致
+      if(state.facing==='user'){ bx.translate(w,0); bx.scale(-1,1); }
       if(c.pad>=1){
         bx.drawImage(frame.img,c.srcX,c.srcY,c.srcW,c.srcH,0,0,w,h);
       }else{
